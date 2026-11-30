@@ -163,7 +163,7 @@ ul.tips li{margin:3px 0}
       <ul>
         <li>어려운 부분을 알아야 도와줄 수 있어요. 틀린 기록도 그대로 전송되는 것이 좋습니다.</li>
         <li>튜토리얼 활용 결과 점검은 평가 점수에 반영되지는 않지만 연습 횟수, 꾸준함, 향상 정도, 개인별 성찰 내용을 봅니다.</li>
-        <li>소리를 틀어서 점수를 올리거나 장난으로 연주하면 본인의 활동에 부정적인 피드백이 유발될 수 있으니 유의해주세요.</li>
+        <li>소리를 틀고 장난으로 연주하면 본인의 활동에 정확한 피드백을 할 수 없으니 신중하게 연습에 참여하세요.</li>
       </ul>
     </div>
     <div class="notice2">전송되는 내용은 점수·연습 시간·마디별 결과예요. 연주 소리(녹음)는 저장되거나 전송되지 않아요.</div>
@@ -199,10 +199,11 @@ ul.tips li{margin:3px 0}
             <div class="dots" id="dots" style="margin:0"><span></span><span></span><span></span><span></span></div>
           </div>
           <div class="row">
-            <select id="patsel" title="리듬 패턴">
-              <option value="free">리듬: 자유</option>
-              <option value="beat4">리듬: 4비트</option>
-              <option value="beat8">리듬: 8비트</option>
+            <select id="patsel" title="주법">
+              <option value="free">주법: 자유</option>
+              <option value="beat4">주법: 4비트</option>
+              <option value="beat8">주법: 8비트</option>
+              <option value="calypso">주법: 칼립소</option>
             </select>
             <select id="clicksel" title="메트로놈 소리">
               <option value="always">클릭 계속</option>
@@ -231,7 +232,7 @@ ul.tips li{margin:3px 0}
           <div class="lbl"><span>입력 레벨</span><span id="heard"></span></div>
           <div class="meter"><i id="lvl"></i><u id="thr"></u></div>
           <div class="chroma" id="chroma"></div>
-          <div class="hint" style="margin:0">주황 선을 넘게 치면 인식돼요. 안 되면 마이크 가까이에서 쳐보거나 아래 [질문]에 남겨주세요.</div>
+          <div class="hint" style="margin:0">막대가 주황 선을 넘게 치면 인식돼요. 안 되면 마이크 가까이에서 쳐보거나 아래 [질문]에 남겨주세요.</div>
         </div>
       </div>
 
@@ -270,7 +271,7 @@ ul.tips li{margin:3px 0}
       <div class="rate">
         <label>코드 <select id="rt_chord"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
         <label>박자 <select id="rt_timing"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-        <label>리듬 <select id="rt_rhythm"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label>주법 <select id="rt_rhythm"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
       </div>
       <div class="row" style="margin-top:12px"><button class="btn pri" id="rsave">성찰 저장</button><span class="hint" id="rmsg" style="margin:0"></span></div>
       <div class="hint">성찰 내용은 선생님만 볼 수 있어요. 전화번호·주소 같은 개인정보는 적지 마세요.</div>
@@ -431,7 +432,7 @@ function buildSpring(){
 }
 const SONGS = {
   windy:  { title:'바람이 불어오는 곳', sub:'김광석 · 기본 ♩=84', bpm:84, build: buildWindy },
-  spring: { title:'봄봄봄', sub:'로이킴 · 세뇨/Fine', bpm:100, build: buildSpring }
+  spring: { title:'봄봄봄', sub:'로이킴 · 기본 ♩=120', bpm:120, build: buildSpring }
 };
 const LS = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
 const LSset = (k,v) => { try { localStorage.setItem(k,v); } catch(e){} };
@@ -441,7 +442,7 @@ const CFG = { serverOk:false, email:'', pattern:'free', questions:[
   '이번 주 연습에서 가장 어려웠던 코드나 마디는 무엇인가요?',
   '그 부분을 어떻게 연습했나요? (속도 낮추기, 구간 반복 등)',
   '지난주보다 나아진 점은 무엇인가요?',
-  '내 연주에서 아쉬운 점을 코드·박자·리듬 중에서 골라 구체적으로 적어보세요.',
+  '내 연주에서 아쉬운 점을 코드·박자·주법 중에서 골라 구체적으로 적어보세요.',
   '다음 주 연습 목표는 무엇인가요?' ] };
 let sens = 5, strict = 75;                 // 학생이 바꿀 수 없음(교사가 서버 설정에서 조정)
 const SERVER_URL = 'https://script.google.com/macros/s/AKfycbySTbIOksBiSOp2_rhZ89a7uPoraVRhg0CvGN7ECujOoPsZaNXqJeA7R_al8cvwN0vx/exec';   // ← Apps Script 웹 앱 주소(…/exec)를 따옴표 안에 붙여넣으세요 (선생님이 한 번만 설정)
@@ -474,7 +475,7 @@ function applyConfig(c){
   if (+c.sens >= 1 && +c.sens <= 10) sens = +c.sens;
   if (+c.strict >= 60 && +c.strict <= 92) strict = +c.strict;
   if (+c.lat >= 0 && +c.lat <= 300) T.lat = +c.lat;
-  if (c.pattern === 'free' || c.pattern === 'beat4' || c.pattern === 'beat8') CFG.pattern = c.pattern;
+  if (['free','beat4','beat8','calypso'].indexOf(c.pattern) >= 0) CFG.pattern = c.pattern;
   if (Array.isArray(c.questions) && c.questions.length) CFG.questions = c.questions.slice(0,8);
   $('who').textContent = CFG.email ? (SRV ? '학번 ' + CFG.email : '로그인: ' + CFG.email) : '';
 }
@@ -637,8 +638,13 @@ function setStatus(kind, txt){
 let audioOn = false, ctx, stream, aF, aT, fbuf, tbuf, raf = 0, micT = 0;
 let rmsHist = [], lastSpec = 0, lastAct = Date.now();
 let ringAcc = new Float32Array(12), ringHas = false, lastDispOn = -1e9, dispName = null;
-let noiseFloor = 0, calibUntil = 0, calibSum = 0, calibN = 0, calibDone = false;
-function minRms(){ return Math.max(0.06 / Math.pow(1.45, sens), noiseFloor * 3); }
+let noiseFloor = 0, calibUntil = 0, calibSum = 0, calibN = 0, calibDone = false, noiseSpec = null, calibR = [];
+function chromaNow(){
+  aF.getFloatFrequencyData(fbuf);
+  if (noiseSpec){ for (let i=0;i<fbuf.length;i++) if (fbuf[i] < noiseSpec[i] + 10) fbuf[i] = -200; }   // 주변 소음(허움 등)보다 10dB 이상 큰 소리만 사용
+  return chromaFromSpectrum(fbuf, ctx.sampleRate, aF.fftSize, {floorDb:-95});
+}
+function minRms(){ return Math.max(0.06 / Math.pow(1.45, sens), noiseFloor * 2); }
 
 /* ---------- 모드 1: 한 코드씩 ---------- */
 let state = 'armed', t0 = 0, until = 0, accum = new Float32Array(12), accN = 0, lastFrameT = 0;
@@ -681,8 +687,7 @@ function followLogic(ts, rms){
   } else if (state === 'capture'){
     if (ts - t0 >= 190 && ts - t0 <= 420 && ts - lastFrameT > 40){
       lastFrameT = ts;
-      aF.getFloatFrequencyData(fbuf);
-      const r = chromaFromSpectrum(fbuf, ctx.sampleRate, aF.fftSize, {floorDb:-95});
+      const r = chromaNow();
       if (r.valid){ for (let i=0;i<12;i++) accum[i] += r.chroma[i]; accN++; }
     }
     if (ts - t0 > 430){ judgeCapture(); state = 'cool'; until = ts + 150; rmsHist = []; }
@@ -796,8 +801,7 @@ function tempoLogic(ts, rms){
   T.rec.push({t:ts, r:rms}); while (T.rec.length && ts - T.rec[0].t > 300) T.rec.shift();
   if (ts - T.lastFrameT >= 50){
     T.lastFrameT = ts;
-    aF.getFloatFrequencyData(fbuf);
-    const r = chromaFromSpectrum(fbuf, ctx.sampleRate, aF.fftSize, {floorDb:-95});
+    const r = chromaNow();
     let mx = 0; for (let i=0;i<T.rec.length;i++) if (T.rec[i].r > mx) mx = T.rec[i].r;
     T.frames.push({ b:tc, c:r.chroma, act: r.valid && mx > thr });
   }
@@ -825,8 +829,15 @@ function rhythmScore(on, pattern, endB){
     const good = on.filter(b => Math.abs(b - Math.round(b*2)/2) <= 0.2).length;
     return Math.round(good / on.length * 100);
   }
-  const stp = pattern === 'beat8' ? 0.5 : 1, exp = [];
-  for (let t = 0; t < endB - 1e-6; t += stp) exp.push(t);
+  // 칼립소: 한 마디(4박)를 8분음표 8칸으로 보고 ↓ - ↓ ↑ - ↑ ↓ ↑ 중 소리 나는 칸(0, 1, 1.5, 2.5, 3, 3.5박)만 기대
+  const exp = [];
+  if (pattern === 'calypso'){
+    const OFF = [0, 1, 1.5, 2.5, 3, 3.5];
+    for (let m = 0; m < endB - 1e-6; m += 4) OFF.forEach(o => { if (m + o < endB - 1e-6) exp.push(m + o); });
+  } else {
+    const stp = pattern === 'beat8' ? 0.5 : 1;
+    for (let t = 0; t < endB - 1e-6; t += stp) exp.push(t);
+  }
   if (!exp.length) return null;
   const used = new Array(on.length).fill(false); let hit = 0;
   exp.forEach(e => {
@@ -906,7 +917,7 @@ function showReport(stopped){
   if (confList.length) tips.push('자주 헷갈린 코드: ' + confList.join(', ') + '. 줄을 하나씩 쳐서 모두 울리는지 확인해 보세요.');
   let html = '<div class="lbl"><span>' + (stopped ? '연습 결과 (중간에 멈춤)' : '연습 결과') + '</span><span>' + SONGS[songId].title + ' · ' + T.bpm + ' BPM' + (T.scope==='partial' ? ' · ' + T.barFrom + '~' + T.barTo + '마디' : '') + '</span></div>';
   html += '<div class="score"><span class="n">' + S.overall + '</span><span class="u">점</span></div><div class="hint">' + msg + ' (점수는 참고용이고 평가에 직접 반영되지 않아요)</div>';
-  html += '<div class="kv"><div><b>' + S.chordAcc + '%</b><span>코드 정확도</span></div><div><b>' + (S.timingAcc != null ? S.timingAcc + '%' : '–') + '</b><span>박자 정확도</span></div><div><b>' + (S.rhythmAcc != null ? S.rhythmAcc + '%' : '–') + '</b><span>리듬 정확도</span></div></div>';
+  html += '<div class="kv"><div><b>' + S.chordAcc + '%</b><span>코드 정확도</span></div><div><b>' + (S.timingAcc != null ? S.timingAcc + '%' : '–') + '</b><span>박자 정확도</span></div><div><b>' + (S.rhythmAcc != null ? S.rhythmAcc + '%' : '–') + '</b><span>주법 정확도</span></div></div>';
   const names = Object.keys(S.per);
   if (names.length){
     html += '<table><tr><th>코드</th><th>정확도</th><th></th></tr>';
@@ -971,14 +982,22 @@ function loop(ts){
   let sum = 0; for (let i=0;i<tbuf.length;i++) sum += tbuf[i]*tbuf[i];
   const rms = Math.sqrt(sum / tbuf.length);
   if (!calibDone){
-    calibSum += rms; calibN++;
-    if (ts > calibUntil){ noiseFloor = Math.min(0.02, calibSum / Math.max(1, calibN)); calibDone = true; $('micmsg').textContent = mode==='tempo' ? '준비 완료! ▶ 시작을 누르고 박자에 맞춰 쳐보세요. 마이크 가까이(30cm 이내)에 두세요.' : '준비 완료! 코드를 잡고 다운스트로크 한 번! 마이크 가까이(30cm 이내)에 두세요.'; }
+    calibSum += rms; calibN++; calibR.push(rms);
+    aF.getFloatFrequencyData(fbuf);
+    if (!noiseSpec) noiseSpec = new Float32Array(fbuf.length).fill(-200);
+    for (let i=0;i<fbuf.length;i++) if (fbuf[i] > noiseSpec[i]) noiseSpec[i] = fbuf[i];
+    if (ts > calibUntil){
+      const avg = calibSum / Math.max(1, calibN), srt = calibR.slice().sort((a,b)=>a-b), med = srt[Math.floor(srt.length/2)], mx = srt[srt.length-1];
+      const burst = mx > 0.02 && mx > med * 3;                          // 보정 중 갑자기 커진 소리(연주·말소리)가 있었는지
+      if (burst || avg > 0.12){ noiseSpec = null; noiseFloor = Math.min(0.012, med); }   // 그런 경우 소음 지도는 쓰지 않음
+      else noiseFloor = Math.min(0.012, avg);
+      calibDone = true; $('micmsg').textContent = mode==='tempo' ? '준비 완료! ▶ 시작을 누르고 박자에 맞춰 쳐보세요. 마이크 가까이(30cm 이내)에 두세요.' : '준비 완료! 코드를 잡고 다운스트로크 한 번! 마이크 가까이(30cm 이내)에 두세요.'; }
     return;
   }
   rmsHist.push(rms); if (rmsHist.length > 8) rmsHist.shift();
   const thr = minRms();
-  $('lvl').style.width = Math.min(100, rms/(thr*4)*100) + '%';
-  $('thr').style.left = '25%';
+  $('lvl').style.width = Math.max(0, Math.min(100, Math.log(Math.max(rms,1e-6)/(thr/4)) / Math.log(32) * 100)) + '%';   // 로그 눈금: 주황 선(40%)을 넘으면 인식
+  $('thr').style.left = '40%';
   if (rmsHist.length >= 4){
     const lo0 = Math.min.apply(null, rmsHist);
     if (rms > thr && rms > lo0*2.0 && ts - lastDispOn > 150){ lastDispOn = ts; lastAct = Date.now(); ringAcc.fill(0); ringHas = false; dispName = null; }
@@ -989,8 +1008,7 @@ function loop(ts){
   }
   if (ts - lastSpec > 90){
     lastSpec = ts;
-    aF.getFloatFrequencyData(fbuf);
-    const r = chromaFromSpectrum(fbuf, ctx.sampleRate, aF.fftSize, {floorDb:-95});
+    const r = chromaNow();
     const s = steps[idx], exp = s && s.chord ? chordPitchClasses(s.chord) : null;
     if (r.valid && rms > thr*0.35){
       const nf = normalizeChroma(r.chroma);
@@ -1035,14 +1053,15 @@ async function startMic(){
   const src = ctx.createMediaStreamSource(stream);
   aF = ctx.createAnalyser(); aF.fftSize = 8192; aF.smoothingTimeConstant = 0;
   aT = ctx.createAnalyser(); aT.fftSize = 1024; aT.smoothingTimeConstant = 0;
-  const lp1 = ctx.createBiquadFilter(), lp2 = ctx.createBiquadFilter();
+  const hp = ctx.createBiquadFilter(), lp1 = ctx.createBiquadFilter(), lp2 = ctx.createBiquadFilter();
+  hp.type = 'highpass'; hp.frequency.value = 150; hp.Q.value = 0.7;       // 전원 허움(60·120Hz)이 레벨을 올리지 않도록
   lp1.type = lp2.type = 'lowpass'; lp1.frequency.value = lp2.frequency.value = 1500;
-  src.connect(aF); src.connect(lp1); lp1.connect(lp2); lp2.connect(aT);
+  src.connect(aF); src.connect(hp); hp.connect(lp1); lp1.connect(lp2); lp2.connect(aT);
   fbuf = new Float32Array(aF.frequencyBinCount); tbuf = new Float32Array(aT.fftSize);
   audioOn = true; resetCapture(); rmsHist = [];
-  calibDone = false; calibSum = 0; calibN = 0; calibUntil = performance.now() + 1200;
+  calibDone = false; calibSum = 0; calibN = 0; calibR = []; noiseSpec = null; calibUntil = performance.now() + 1500;
   $('micbtn').textContent = '⏹ 마이크 끄기'; $('micbtn').classList.remove('pri'); $('micbtn').classList.add('stop');
-  msg.textContent = '주변 소리를 확인하는 중… 잠깐만 조용히 해주세요.';
+  msg.textContent = '주변 소리를 확인하는 중… 1~2초 동안 조용히 해 주세요. (연주하지 마세요)';
   if (mode==='follow') setStatus('wait','위 코드를 한 번 쳐보세요.');
   raf = requestAnimationFrame(loop);
 }
@@ -1096,7 +1115,7 @@ function openReflect(){
     d.innerHTML = '<div class="q">' + (i+1) + '. ' + q.replace(/</g,'&lt;') + '</div><textarea data-i="' + i + '"></textarea>';
     box.appendChild(d);
   });
-  $('lastres').textContent = lastReport ? ('방금 한 연습: ' + lastReport.song + ' · 코드 ' + lastReport.chordAcc + '%' + (lastReport.timingAcc != null ? ' · 박자 ' + lastReport.timingAcc + '%' : '') + (lastReport.rhythmAcc != null ? ' · 리듬 ' + lastReport.rhythmAcc + '%' : '') + (lastReport.conf.length ? ' · 헷갈린 코드 ' + lastReport.conf.join(', ') : '')) : '';
+  $('lastres').textContent = lastReport ? ('방금 한 연습: ' + lastReport.song + ' · 코드 ' + lastReport.chordAcc + '%' + (lastReport.timingAcc != null ? ' · 박자 ' + lastReport.timingAcc + '%' : '') + (lastReport.rhythmAcc != null ? ' · 주법 ' + lastReport.rhythmAcc + '%' : '') + (lastReport.conf.length ? ' · 헷갈린 코드 ' + lastReport.conf.join(', ') : '')) : '';
   $('rweek').textContent = '질문에 답하며 이번 주 연습을 스스로 돌아보세요. 같은 주에 다시 저장하면 최신 내용으로 바뀌어요.';
   $('rmsg').textContent = '';
   if (!CFG.serverOk){ $('rmsg').textContent = '※ 서버에 연결되지 않아 저장할 수 없어요(연습용 화면).'; return; }
@@ -1118,7 +1137,7 @@ function saveReflection(){
 }
 
 /* ---------- 질문 ---------- */
-const QCATS = ['코드 운지', '박자·리듬', '소리 인식이 안 돼요', '곡·악보', '기타'];
+const QCATS = ['코드 운지', '박자·주법', '소리 인식이 안 돼요', '곡·악보', '기타'];
 let qcat = '';
 function renderQcats(){
   const box = $('qcats'); box.innerHTML = '';
